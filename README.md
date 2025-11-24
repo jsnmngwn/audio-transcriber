@@ -49,3 +49,24 @@ Out of the box the script scans for these extensions (case-insensitive): `.mp3`,
 If a CUDA-capable GPU is available, the script automatically loads the model with `device=cuda` and `compute_type=float16`. It reads VRAM via `nvidia-smi` and auto-selects beam/worker settings to better saturate the GPU; pass `--high-util` to favor more aggressive values, or override them manually. On CPU it falls back to quantized inference for memory savings. Override these choices via `--device`, `--compute-type`, `--beam-size`, and `--workers` when needed.
 
 > **CUDA note**: The CUDA backend needs cuDNN 9 and cuBLAS 12 libraries. Installing the wheels we already added to the venv (`.venv/bin/pip install nvidia-cudnn-cu12==9.1.0.70 nvidia-cublas-cu12==12.9.1.4`) drops the shared objects under `site-packages/nvidia/{cudnn,cublas}/lib`, and `transcribe.py` preloads them automatically so you don't have to modify `LD_LIBRARY_PATH`. If you prefer system packages, installing NVIDIA's official `libcudnn9`/`libcublas12` packages works as well.
+
+## Summaries with Llama 3.1 (Ollama)
+
+The repo now includes `summarize.py`, which scans for `*_transcript.txt` files and produces sibling summaries using the local Ollama runtime with **Llama-3.1-8B-Instruct (Q4_K_M)**. Setup:
+
+1. Install Ollama on the host (outside WSL): `curl -fsSL https://ollama.com/install.sh | sh`. Start the daemon (`ollama serve`) and pull the model once: `ollama pull llama3.1:8b-instruct-q4_K_M`.
+2. Inside the venv, add the lone dependency used by `summarize.py`:
+   ```bash
+   .venv/bin/pip install requests
+   ```
+3. Run the summarizer (defaults to writing files under `summary/` and skips existing summaries unless `--overwrite` is passed):
+   ```bash
+   .venv/bin/python summarize.py
+   ```
+
+Useful flags:
+- `root`: optional directory to scan; defaults to the repo root.
+- `--summary-dir`: change where summaries are written (defaults to `summary/`).
+- `--chunk-size`: override the character budget per chunk sent to the model (default 4000).
+- `--model`: point to a different Ollama tag if you pull another quantization.
+- `--dry-run`: list the transcripts that would be summarized without calling Ollama.

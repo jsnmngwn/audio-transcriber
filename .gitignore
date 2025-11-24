@@ -1,4 +1,4 @@
 *
 !.gitignore
-!transcribe.py
+!*.py
 !README.md
